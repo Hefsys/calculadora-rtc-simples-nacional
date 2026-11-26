@@ -1,14 +1,13 @@
 FROM alpine/git AS flyway
 RUN git clone --depth 1 https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git /rr
 
-FROM eclipse-temurin:25-jdk AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /src
 COPY . .
 COPY --from=flyway /rr/flyway ./flyway
-RUN chmod +x mvnw \
- && mkdir -p calculadora/db \
- && ./mvnw -B flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf --errors \
- && ./mvnw -B -DskipTests package
+RUN mkdir -p calculadora/db \
+ && mvn -B flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf --errors \
+ && mvn -B -DskipTests package
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
