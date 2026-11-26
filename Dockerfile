@@ -10,6 +10,8 @@ RUN mkdir -p calculadora/db \
  && mvn -B -DskipTests package
 
 FROM eclipse-temurin:25-jre
+# curl para o healthcheck do Coolify (a imagem do Java 25 não traz curl nem wget).
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /src/target/api-simples-nacional.jar app.jar
 COPY --from=build /src/calculadora/db ./calculadora/db

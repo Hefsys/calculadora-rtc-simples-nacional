@@ -11,7 +11,7 @@ jobs:
       - name: Sobe e verifica
         run: |
           docker run -d --name app -p 8080:8080 teste
-          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:8080/ -w '%{http_code}\n' && break || sleep 3; done
+          for i in $(seq 1 40); do docker logs app 2>&1 | grep -q 'Started ' && break || sleep 3; done
           docker logs app 2>&1 | tail -20
           docker logs app 2>&1 | grep -q "Started" 
       - name: Ferramentas do healthcheck do Coolify
@@ -19,4 +19,4 @@ jobs:
         run: docker run --rm --entrypoint sh teste -c 'echo curl=$(command -v curl) wget=$(command -v wget)'
       - name: Endpoints usados pelo app
         run: |
-          for p in /api/calculadora/dados-abertos/versao /calculadora/dados-abertos/versao /api/versao /versao; do echo "$p -> $(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080$p)"; done
+          for p in /api/calculadora/dados-abertos/versao /calculadora/dados-abertos/versao /api/versao /versao /api/calculadora/simples-nacional/atividades /actuator/health; do echo "$p -> $(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080$p)"; done
