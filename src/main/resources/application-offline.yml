@@ -1,8 +1,7 @@
 # Perfil "offline": execução local via run-offline.sh — portas 8082 (HTTP) e 9103 (métricas).
-# ATENÇÃO: este arquivo é cópia do application.yml (configuração base da nuvem);
-# replicar aqui qualquer mudança feita lá (e vice-versa).
+# ATENÇÃO: manter as configurações comuns alinhadas com o application.yml,
+# preservando os valores específicos do perfil offline.
 # Nota: arquivos específicos de perfil não podem conter a chave spring.profiles.active.
-# Exceção à cópia: a URL de download do banco não tem valor padrão aqui.
 info:
   app:
     version: '@project.version@'
@@ -11,14 +10,13 @@ application:
   db:
     filename: calculadora-pro.db
     download:
-      # URL de onde o banco é baixado na subida, caso o arquivo ainda não exista em ./calculadora/db/
-      # (ver DatabaseDownloadService). Sem valor padrão: no perfil offline o banco já vem na pasta.
+      # URL vazia: o perfil offline não acessa a rede para obter o banco.
       # Base do endereço, sem o nome do arquivo: DatabaseDownloadService completa com application.db.filename.
-      url: ${DB_DOWNLOAD_URL:}
+      url: ""
       target-dir: calculadora/db
       connect-timeout: 5s
       read-timeout: 30s
-      tentativas: ${API_SIMPLES_DB_DOWNLOAD_TENTATIVAS:3}
+      tentativas: 3
 
 spring:
   application:
@@ -27,7 +25,7 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:sqlite:file:./calculadora/db/${application.db.filename}?mode=ro&date_class=TEXT&date_string_format=yyyy-MM-dd
+    url: jdbc:sqlite:file:${application.db.download.target-dir}/${application.db.filename}?mode=ro&date_class=TEXT&date_string_format=yyyy-MM-dd
     username: sa
     password:
     driverClassName: org.sqlite.JDBC
@@ -107,11 +105,9 @@ springdoc:
 
 app:
   cors:
-    # Origem do front Angular em dev local. Externalizado: sobrescrever via
-    # APP_CORS_ALLOWED_ORIGINS (lista separada por vírgula) se necessário.
-    # NUNCA usar "*".
-    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
-    allowed-origin-patterns: ${APP_CORS_ALLOWED_ORIGIN_PATTERNS:}
+    # Origem do front Angular em dev local. NUNCA usar "*".
+    allowed-origins: http://localhost:4200
+    allowed-origin-patterns: ""
     allowed-methods: GET, POST, OPTIONS
     allowed-headers: Content-Type, Authorization
     allow-credentials: false
@@ -189,9 +185,8 @@ management:
 
 versao:
   # URL do endpoint /versao da instalação online usada pelo comparador de versões (modo offline).
-  # Sobrescrever por variável de ambiente para apontar para outra nuvem/URL.
-  url: ${VERSAO_URL:https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao}
+  url: https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao
   # Identificação do ambiente exposta no campo "ambiente" do endpoint /versao.
-  ambiente: ${VERSAO_AMBIENTE:offline}
+  ambiente: offline
   connect-timeout: 5s
   read-timeout: 10s

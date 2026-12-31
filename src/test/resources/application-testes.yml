@@ -1,6 +1,10 @@
 application:
   db:
-    filename: calculadora-pro.db
+    filename: ${API_SIMPLES_DB_FILENAME:calculadora-pro.db}
+    download:
+      # Clone limpo usa OBS como fallback; arquivo local existente sempre tem precedência.
+      url: ${DB_DOWNLOAD_URL:}
+      target-dir: ${API_SIMPLES_DB_DIR:calculadora/db}
 
 spring:
   application:
@@ -9,7 +13,7 @@ spring:
     activate:
       on-profile: testes
   datasource:
-    url: jdbc:sqlite:file:./calculadora/db/${application.db.filename}?mode=ro&date_class=TEXT&date_string_format=yyyy-MM-dd
+    url: jdbc:sqlite:file:${application.db.download.target-dir}/${application.db.filename}?mode=ro&date_class=TEXT&date_string_format=yyyy-MM-dd
     username: sa
     password:
     driverClassName: org.sqlite.JDBC
