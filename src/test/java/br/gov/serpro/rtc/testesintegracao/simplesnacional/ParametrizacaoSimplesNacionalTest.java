@@ -70,12 +70,11 @@ class ParametrizacaoSimplesNacionalTest {
         // Tratamentos tributários com TRTR_IN_POSSUI_AJUSTE = 1 na carga atual:
         // monofasia de combustíveis (62xxxx), hidrocarbonetos (550023),
         // transferência de crédito/ajustes/documento específico/exclusão de BC
-        // (8xxxxx, exceto documento específico 820001/820005/820008/820009)
-        // e incorporação imobiliária (2210xx). Toda classificação da
-        // CBS vinculada a eles, vigente na data, é NAO_IMPLEMENTADO no cálculo.
+        // (8xxxxx, exceto documento específico 820001/820005/820008/820009).
+        // Toda classificação da CBS vinculada a eles, vigente na data,
+        // é NAO_IMPLEMENTADO no cálculo.
         for (String codigo : List.of("550023", "620001", "620002", "620006", "620007", "800001", "800002",
-                "810001", "811001", "811003", "830001", "221002",
-                "221004")) {
+                "810001", "811001", "811003", "830001")) {
             assertTrue(classificacaoRepository.contarTratamentosNaoImplementados(codigo, DATA_PADRAO) > 0,
                     () -> "cClassTrib " + codigo + " deveria estar marcado como sem implementação em "
                             + DATA_PADRAO);
@@ -85,6 +84,15 @@ class ParametrizacaoSimplesNacionalTest {
         for (String codigo : List.of("820001", "820005", "820008", "820009")) {
             assertEquals(0, classificacaoRepository.contarTratamentosNaoImplementados(codigo, DATA_PADRAO),
                     () -> "cClassTrib " + codigo + " não deveria estar marcado como sem implementação");
+        }
+        // A V0077 reativou os tratamentos 34/35/36: as classificações
+        // imobiliárias estão vigentes em 2027 e não são NAO_IMPLEMENTADO.
+        for (String codigo : List.of("221002", "221003", "221004")) {
+            assertTrue(!classificacaoRepository.buscarVigentes(codigo, DATA_PADRAO).isEmpty(),
+                    () -> "cClassTrib " + codigo + " deveria estar vigente em " + DATA_PADRAO);
+            assertEquals(0, classificacaoRepository.contarTratamentosNaoImplementados(codigo, DATA_PADRAO),
+                    () -> "cClassTrib " + codigo + " não deveria estar marcado como sem implementação em "
+                            + DATA_PADRAO);
         }
         // Classificações implementadas (tributação integral, imunidade, tpRBSN
         // 9 e 5, tributação em documento específico 820xxx) e código
@@ -97,13 +105,19 @@ class ParametrizacaoSimplesNacionalTest {
     }
 
     @Test
-    void classificacaoSemImplementacaoEncerradaEm2026_naoContaEm2027() {
+    void classificacoesEncerradasEm2026_naoContamComoSemImplementacao() {
         // 220001/220002/220003 foram substituídas por 221002/221003/221004 e
-        // encerradas (classificação e vínculo) em 2026-01-01: o indicador conta
-        // apenas dentro da vigência — em 2027 a resolução segue para VSN-021.
+        // encerradas em 2026-01-01. A V0077 retirou o indicador dos tratamentos
+        // compartilhados, inclusive para 2026; em 2027 seguem para VSN-021 por
+        // estarem fora de vigência.
+        LocalDate dataEncerramento = LocalDate.of(2026, 1, 1);
         for (String codigo : List.of("220001", "220002", "220003")) {
-            assertTrue(classificacaoRepository.contarTratamentosNaoImplementados(codigo,
-                    LocalDate.of(2026, 1, 1)) > 0, () -> codigo + " em 2026-01-01");
+            assertTrue(!classificacaoRepository.buscarVigentes(codigo, dataEncerramento).isEmpty(),
+                    () -> codigo + " deveria estar vigente em " + dataEncerramento);
+            assertEquals(0, classificacaoRepository.contarTratamentosNaoImplementados(codigo, dataEncerramento),
+                    () -> codigo + " em " + dataEncerramento);
+            assertTrue(classificacaoRepository.buscarVigentes(codigo, DATA_PADRAO).isEmpty(),
+                    () -> codigo + " não deveria estar vigente em " + DATA_PADRAO);
             assertEquals(0, classificacaoRepository.contarTratamentosNaoImplementados(codigo, DATA_PADRAO),
                     () -> codigo + " em " + DATA_PADRAO);
         }
