@@ -5,6 +5,12 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.3] - 2026-12-30
+
+### Corrigido
+
+- Ajustados os testes para se adaptar a parametrização até a V0077 do banco SQLite.
+
 ## [1.0.2] - 2026-11-18
 
 ### Modificado
