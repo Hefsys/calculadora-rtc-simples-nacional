@@ -3,7 +3,7 @@ application:
     filename: ${API_SIMPLES_DB_FILENAME:calculadora-pro.db}
     download:
       # Clone limpo usa OBS como fallback; arquivo local existente sempre tem precedência.
-      url: ${DB_DOWNLOAD_URL:https://obs-13277-calc-des.obsv3.br-df-1.hcs.serpro.gov.br/banco-de-dados/des}
+      url: ${DB_DOWNLOAD_URL:}
       target-dir: ${API_SIMPLES_DB_DIR:calculadora/db}
 
 spring:
